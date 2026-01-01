@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generátor ikon pro PWA</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        canvas {
+            border: 1px solid #ccc;
+            margin: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>Generátor ikon pro PWA</h1>
+    <p>Klikněte na tlačítka pro vygenerování ikon ve velikostech 192x192 a 512x512 pixelů.</p>
+    
+    <div>
+        <button onclick="generateIcon(192)">Vygenerovat icon-192.png</button>
+        <button onclick="generateIcon(512)">Vygenerovat icon-512.png</button>
+    </div>
+    
+    <div>
+        <canvas id="canvas"></canvas>
+    </div>
+    
+    <script>
+        function generateIcon(size) {
+            const canvas = document.getElementById('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            
+            // Černé pozadí
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, size, size);
+            
+            // Bílý kruh (kamera)
+            const centerX = size / 2;
+            const centerY = size / 2;
+            const radius = size * 0.25;
+            
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // Černý vnitřní kruh
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius * 0.65, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // Bílý obdélník nahoře (flash)
+            const flashWidth = size * 0.22;
+            const flashHeight = size * 0.08;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(centerX - flashWidth / 2, centerY - radius - flashHeight * 1.5, flashWidth, flashHeight);
+            
+            // Stáhnout jako PNG
+            canvas.toBlob((blob) => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `icon-${size}.png`;
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+        }
+    </script>
+</body>
+</html>
+
